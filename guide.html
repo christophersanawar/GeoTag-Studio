@@ -158,6 +158,7 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 .wafab:hover{transform:scale(1.1) translateY(-2px);box-shadow:0 0 26px rgba(37,211,102,.8)}.wafab svg{width:30px;height:30px;fill:#fff}
 .pc{text-decoration:none;display:flex;flex-direction:column;gap:6px}.pc h3{margin:4px 0}.pc .rd{color:var(--neon);font-size:13px;margin-top:auto;padding-top:8px}.page .meta a{color:var(--neon);text-decoration:none}.ccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:20px 0}.ccards a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-decoration:none;display:block;transition:.2s}.ccards a:hover{border-color:var(--neon);transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,240,255,.15)}.ccards b{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:3px}.ccards span{font-weight:700;display:block;overflow-wrap:anywhere;font-size:15px}.ccards a:last-child span{font-size:13.5px}
 .pst{font:600 11px var(--mono);color:var(--neon);margin-bottom:8px;letter-spacing:.5px}.pms{display:flex;gap:8px}.pms .btn{margin-top:0;flex:1}.pm.on{background:var(--navy);color:var(--neon);border-color:var(--neon)}.fine{font-size:12px!important;color:var(--mute);margin:12px 0 0!important}.fine a{color:var(--neon)}
+.soc{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap}.soc a{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(0,240,255,.3);border-radius:99px;color:#B9C4DD;text-decoration:none;font-size:13px;transition:.2s}.soc a:hover{border-color:var(--neon);color:var(--neon);box-shadow:0 0 14px rgba(0,240,255,.3);transform:translateY(-2px)}.soc svg{width:15px;height:15px;fill:currentColor}@media (max-width:640px){.soc{justify-content:flex-start}}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(5,8,15,.75);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .modal.on{display:flex}
@@ -303,7 +304,7 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 </div></div>
 <footer class="site"><div class="wrap">
   <div><img class="flogo" src="/logo.png" alt="GeoTag Studio" width="99" height="38"><br>© <span id="yr"></span> GeoTag Studio. All rights reserved. · <a href="/blog">Blog</a> · <a href="/guide">Guide</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy Policy</a></div>
-  <div>Tool created by <b>Christopher Sanawar</b></div>
+  <div>Tool created by <b>Christopher Sanawar</b><div class="soc"><a href="https://www.facebook.com/GeoTagStudio" target="_blank" rel="noopener me" aria-label="GeoTag Studio on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 10-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.100 0 2.200.2 2.200.2v2.500h-1.300c-1.200 0-1.600.8-1.600 1.600V12h2.800l-.4 2.900h-2.300v7A10 10 0 0022 12z"/></svg>Facebook</a><a href="https://www.linkedin.com/company/geotag-studio" target="_blank" rel="noopener me" aria-label="GeoTag Studio on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.400 20.400h-3.500v-5.600c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900v5.700H9.500V9h3.400v1.600c.5-.9 1.600-1.800 3.400-1.800 3.600 0 4.300 2.400 4.300 5.500v6.100zM5.300 7.400a2 2 0 110-4.100 2 2 0 010 4.100zM7.100 20.400H3.600V9h3.500v11.400z"/></svg>LinkedIn</a></div></div>
 </div></footer>
 <div class="modal" id="mTeam"><div class="mbox"><button class="x" data-close>×</button><h3>Your team</h3><p id="tmInfo"></p><div id="tmList"></div>
 <label>Invite by email</label><input id="tmEmail" type="email" placeholder="teammate@company.com"><div class="msg" id="tmMsg"></div><button class="btn neon" id="tmAdd">Add member</button></div></div>
@@ -398,7 +399,7 @@ $('aGo').onclick=async()=>{
     else{
       if(pass.length<8)throw new Error('Password must be at least 8 characters.');
       if(mode==='signup'){const r=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+'/'}});if(r.error)throw r.error;
-        if(r.data.session){closeM();toast('Account created. Welcome!')}else note('aMsg','Almost done! We sent a confirmation link to your email. Click it, then log in.',true)}
+        if(r.data.session){closeM();toast('Account created. Welcome!')}else note('aMsg','Almost done! If this email is new, we sent a confirmation link. Check your inbox and spam folder, click it, then log in. Already have an account? Log in, or use Forgot password.',true)}
       else{const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;closeM();toast('Logged in.')}
     }
   }catch(e){note('aMsg',e.message==='Invalid login credentials'?'Wrong email or password.':(e.message||'Something went wrong. Try again.'))}
