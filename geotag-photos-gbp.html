@@ -303,7 +303,7 @@ $('aGo').onclick=async()=>{
   if(!sb)return note('aMsg','Service unavailable. Please reload the page.');
   const email=$('aEmail').value.trim().toLowerCase(),pass=$('aPass').value,btn=$('aGo');
   if(!/^\S+@\S+\.\S+$/.test(email))return note('aMsg','Enter a valid email address.');
-  btn.disabled=true;note('aMsg','');
+  btn.disabled=true;note('aMsg',mode==='forgot'?'Sending...':'Please wait a few seconds...',true);
   try{
     if(mode==='forgot'){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});if(r.error)throw r.error;note('aMsg','If an account exists for this email, a reset link is on its way. Check your inbox and spam folder.',true)}
     else{
@@ -312,7 +312,7 @@ $('aGo').onclick=async()=>{
         if(r.data.session){closeM();toast('Account created. Welcome!')}else note('aMsg','Almost done! If this email is new, we sent a confirmation link. Check your inbox and spam folder, click it, then log in. Already have an account? Log in, or use Forgot password.',true)}
       else{const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error)throw r.error;closeM();toast('Logged in.')}
     }
-  }catch(e){note('aMsg',e.message==='Invalid login credentials'?'Wrong email or password.':(e.message||'Something went wrong. Try again.'))}
+  }catch(e){const m=String((e&&e.message)||'').trim();note('aMsg',m==='Invalid login credentials'?'Wrong email or password.':(!m||m==='{}'||/timeout|deadline|fetch/i.test(m))?'We could not send the email right now. Please try again in a minute, or message us on WhatsApp.':m)}
   btn.disabled=false;await loadStatus();
 };
 if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')openM('mReset');setTimeout(loadStatus,0)});
