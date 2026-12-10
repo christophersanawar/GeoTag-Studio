@@ -394,7 +394,7 @@ $('cGo').onclick=async()=>{const n=$('cN').value.trim(),e=$('cE').value.trim(),m
 const TITLES={"home": "GeoTag Studio: Bulk Geotag Photos for Google Business", "guide": "Geotagging Photos for GBP: Complete Guide | GeoTag Studio", "contact": "Contact GeoTag Studio: Support, Billing & Teams", "privacy": "Privacy Policy | GeoTag Studio"};
 function route(){const p=location.pathname.replace(/^\/|\/$|\.html$/g,''),h=(p&&document.getElementById('v-'+p))?p:location.hash.slice(1),el=h&&document.getElementById('v-'+h),v=el&&el.classList.contains('view')?h:'home';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.title=(v!=='home'&&document.getElementById('v-'+v).dataset.title)||TITLES[v]||TITLES.home;
-  const t=v==='home'&&h&&document.getElementById(h);if(t)t.scrollIntoView();else scrollTo(0,0)}
+  const hid=location.hash.slice(1),t=hid&&document.getElementById(hid);if(t&&!/^v-/.test(t.id))t.scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);route();if(document.getElementById('v-admin')&&!document.getElementById('v-admin').hidden)setTimeout(loadAdmin,400);
 
 /* ---------- tool ---------- */

@@ -178,6 +178,8 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 @media (max-width:640px){nav.top .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:6px 8px}.links{order:3;width:100%;margin:0;overflow-x:auto;gap:16px;padding-bottom:4px;white-space:nowrap}.acct{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.row{grid-template-columns:1fr}.drop{width:100%;height:120px}.hero{padding:48px 0 40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/leaflet.css">
+<script src="/leaflet.js"></script>
 </head>
 <body>
 
@@ -190,28 +192,33 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 <div class="view page" id="v-circle-generator" hidden data-title="Circle Coordinates Generator: Radius Around a Point"><div class="wrap">
 <style>
 .cg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:22px 0}
-.cgp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cgp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .cgp h3{margin:0 0 10px;font:700 15px var(--display);color:var(--neon)}
 .cgp label{display:block;font-size:12.5px;font-weight:600;margin:10px 0 5px}
 .cgp input,.cgp select{width:100%}
-.cgp select,.cgo select{font-family:var(--sans);color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px}
+.cgp select,.cgo select{font-family:var(--sans);color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13.5px;text-overflow:ellipsis}
 .cgr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .cgr .btn{padding:8px 12px;font-size:13px}
-.cgrad{display:grid;grid-template-columns:1fr 130px;gap:8px}
+.cgrad{display:grid;grid-template-columns:minmax(80px,1fr) minmax(130px,1fr);gap:8px}
 .cgsvg{width:100%;height:auto;display:block;background:radial-gradient(circle at 50% 50%,rgba(0,240,255,.08),transparent 70%),var(--soft);border:1px solid var(--line);border-radius:12px}
+.cgmap{height:320px;border-radius:12px;border:1px solid var(--line);overflow:hidden;margin-bottom:6px;background:var(--soft)}
+.cgmap .leaflet-control-attribution{font-size:10px}
 .cgstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
-.cgstats div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute)}
-.cgstats b{display:block;color:var(--text);font:600 14px var(--mono);margin-top:2px}
+.cgstats div{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mute);min-width:0}
+.cgstats b{display:block;color:var(--text);font:600 13.5px var(--mono);margin-top:2px;overflow-wrap:anywhere}
 .cgo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .cgo textarea{width:100%;min-height:210px;font:12.5px/1.5 var(--mono);resize:vertical}
 .cgerr{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
 .cgnote{font-size:12px;color:var(--mute);margin:8px 0 0}
 .cgchk{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--mute)}.cgchk input{width:auto}
-@media (max-width:760px){.cg{grid-template-columns:1fr}}
+.cggen{width:100%;justify-content:center;padding:13px 18px!important;font-size:15px!important;margin-top:16px}
+.cgchip{padding:5px 11px!important;font-size:12px!important;border-radius:99px}
+.toc{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin:0 0 18px}
+@media (max-width:760px){.cg{grid-template-columns:1fr}.cgrad{grid-template-columns:1fr}}
 </style>
 <p class="meta">FREE TOOL · NO LOGIN NEEDED</p>
 <h1>Circle and Polygon Coordinates Generator</h1>
-<p style="color:var(--mute);max-width:700px;line-height:1.7;font-size:16px">Enter a centre point and a radius, choose km, miles or another unit, and get the latitude and longitude of every point on the circle or polygon. Copy the list or download it as KML, GeoJSON, CSV or WKT. Free to use, with no sign-up.</p>
+<p style="color:var(--mute);max-width:700px;line-height:1.7;font-size:16px">Enter a centre point and a radius, choose km, miles or another unit, and get the latitude and longitude of every point on the circle or polygon. See it on a map, then copy the list or download it as KML, GeoJSON, CSV or WKT. Free, with no sign-up.</p>
 <div class="cg">
  <div class="cgp">
   <h3>1. Centre point</h3>
@@ -219,40 +226,44 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
   <label for="cgLng">Longitude</label><input id="cgLng" inputmode="decimal" autocomplete="off" value="74.3587">
   <div class="cgr"><button class="btn" id="cgLoc" type="button">📍 Use my location</button><a class="btn" id="cgMap" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
   <h3 style="margin-top:18px">2. Radius</h3>
-  <div class="cgrad"><input id="cgR" type="number" min="0" step="any" value="5" aria-label="Radius"><select id="cgU" aria-label="Unit"><option value="1">Kilometres (km)</option><option value="1.609344">Miles (mi)</option><option value="0.001">Metres (m)</option><option value="0.0003048">Feet (ft)</option><option value="0.0009144">Yards (yd)</option><option value="1.852">Nautical miles (nmi)</option></select></div>
+  <div class="cgrad"><input id="cgR" type="number" min="0" step="any" value="5" aria-label="Radius"><select id="cgU" aria-label="Unit"><option value="1" data-name="kilometres">km</option><option value="1.609344" data-name="miles">miles</option><option value="0.001" data-name="metres">metres</option><option value="0.0003048" data-name="feet">feet</option><option value="0.0009144" data-name="yards">yards</option><option value="1.852" data-name="nautical miles">nautical mi</option></select></div>
+  <div class="cgr" id="cgChips"><span class="cgnote" style="margin:0">Quick radius:</span><button class="btn cgchip" type="button" data-r="1">1</button><button class="btn cgchip" type="button" data-r="5">5</button><button class="btn cgchip" type="button" data-r="10">10</button><button class="btn cgchip" type="button" data-r="25">25</button><button class="btn cgchip" type="button" data-r="50">50</button></div>
   <h3 style="margin-top:18px">3. Shape</h3>
   <select id="cgShape" aria-label="Shape"><option value="circle">Circle</option><option value="3">Triangle (3 sides)</option><option value="4">Square (4 sides)</option><option value="5">Pentagon (5 sides)</option><option value="6">Hexagon (6 sides)</option><option value="8">Octagon (8 sides)</option><option value="custom">Custom polygon</option></select>
   <label for="cgN" id="cgNL">Points on the circle (more = smoother)</label><input id="cgN" type="number" min="3" max="360" value="36">
   <label for="cgRot">Rotation in degrees (0 = first point due north)</label><input id="cgRot" type="number" step="any" value="0">
+  <button class="btn neon cggen" id="cgGen" type="button">⚡ Generate coordinates</button>
+  <div class="cgr"><button class="btn" id="cgReset" type="button">Reset</button><span class="cgnote" style="margin:0">Try:</span><button class="btn cgchip" type="button" data-ex="31.5204,74.3587,5,1">Lahore 5 km</button><button class="btn cgchip" type="button" data-ex="24.8607,67.0011,10,1">Karachi 10 km</button><button class="btn cgchip" type="button" data-ex="40.7128,-74.006,3,1.609344">New York 3 mi</button></div>
   <div class="cgerr" id="cgErr" role="alert"></div>
  </div>
  <div class="cgp">
   <h3>Preview</h3>
+  <div class="cgmap" id="cgMapBox" hidden></div>
   <svg class="cgsvg" id="cgSvg" viewBox="0 0 320 320" role="img" aria-label="Shape preview"></svg>
-  <p class="cgnote">Schematic preview of the shape, not a map. Use “Open in Google Maps” to see the centre point.</p>
+  <p class="cgnote" id="cgPrevNote">Schematic preview of the shape.</p>
   <div class="cgstats" id="cgStats"></div>
  </div>
 </div>
-<div class="cgo">
+<div class="cgo" id="cgOutBox">
  <h3 style="margin:0 0 10px;font:700 15px var(--display);color:var(--neon)">Your coordinates</h3>
  <div class="cgr" style="margin:0 0 10px">
   <select id="cgFmt" aria-label="Output format"><option value="latlng">Latitude, Longitude (one per line)</option><option value="lnglat">Longitude, Latitude (one per line)</option><option value="json">JSON array [[lat, lng], …]</option><option value="geojson">GeoJSON polygon</option><option value="kml">KML (Google Earth / My Maps)</option><option value="wkt">WKT POLYGON</option><option value="csv">CSV with header</option></select>
   <select id="cgDec" aria-label="Decimal places"><option value="4">4 decimals</option><option value="5">5 decimals</option><option value="6" selected>6 decimals</option><option value="7">7 decimals</option><option value="8">8 decimals</option></select>
   <label class="cgchk"><input type="checkbox" id="cgClose" checked>Repeat first point at the end</label>
  </div>
- <textarea id="cgOut" readonly aria-label="Generated coordinates"></textarea>
+ <textarea id="cgOut" readonly aria-label="Generated coordinates" placeholder="Click “Generate coordinates” to create your list. After that, it updates automatically when you change anything."></textarea>
  <div class="cgr"><button class="btn neon" id="cgCopy" type="button">Copy coordinates</button><button class="btn" id="cgDl" type="button">Download file</button><span class="cgnote" id="cgMsg" role="status" style="margin:0"></span></div>
  <p class="cgnote">GeoJSON, KML and WKT always close the shape. Distances use a spherical Earth (radius 6,371 km), which is accurate enough for planning and mapping but not for land surveying.</p>
 </div>
 
 <h2>What is a circle coordinates generator?</h2>
-<p>A circle coordinates generator turns a centre point and a radius into a list of latitude and longitude pairs that sit on the edge of that circle. Maps do not store a “circle” as one object in most file formats. They store a polygon made of many points, so the tool places points at equal angles around the centre and calculates the exact position of each one on the globe.</p>
+<p>A circle coordinates generator turns a centre point and a radius into a list of latitude and longitude pairs that sit on the edge of that circle. Most map file formats do not store a “circle” as one object. They store a polygon made of many points, so the tool places points at equal angles around the centre and calculates the exact position of each one on the globe.</p>
 <h2>How to generate circle coordinates</h2>
 <ol>
-<li>Type the latitude and longitude of the centre, or press “Use my location”. You can also paste “31.5204, 74.3587” into the latitude box.</li>
-<li>Enter the radius and pick a unit: kilometres, miles, metres, feet, yards or nautical miles.</li>
+<li>Type the latitude and longitude of the centre, press “Use my location”, or click the map. You can also paste “31.5204, 74.3587” into the latitude box.</li>
+<li>Enter the radius and pick a unit: km, miles, metres, feet, yards or nautical miles.</li>
 <li>Choose Circle or a polygon such as a triangle, square, hexagon or a custom number of sides.</li>
-<li>Pick a format and copy the result, or download it as a file.</li>
+<li>Press “Generate coordinates”, pick a format, then copy the result or download it as a file.</li>
 </ol>
 <p>Need the centre coordinates first? See our guide to <a href="/find-gps-coordinates">finding GPS coordinates</a>.</p>
 <h2>What you can do with the coordinates</h2>
@@ -272,7 +283,7 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 </ul>
 <h2>Frequently asked questions</h2>
 <h3>Is the circle generator free?</h3>
-<p>Yes. It is free, needs no account or login, and runs in your browser, so your coordinates are not sent anywhere.</p>
+<p>Yes. It is free, needs no account or login, and the calculation runs in your browser, so your coordinates are not sent to us.</p>
 <h3>How accurate are the points?</h3>
 <p>Each point is calculated with a spherical-Earth formula using a mean radius of 6,371 km. That is very close for everyday mapping and planning, but not meant for surveying.</p>
 <h3>How many points should I use for a circle?</h3>
@@ -281,22 +292,24 @@ footer.site b{color:var(--neon);text-shadow:0 0 12px rgba(0,240,255,.6)}
 <p>Yes. Choose a shape or a custom number of sides. For polygons the radius is the distance from the centre to each corner.</p>
 <h3>Can I import the result into Google My Maps?</h3>
 <p>Yes. Download the KML file and import it as a new layer in Google My Maps, or open it in Google Earth.</p>
-<p>Working with photos for a business location? Try the free <a href="/#tool">bulk geotagging tool</a> too.</p>
+<p>Want to get more from the tool? Read <a href="/circle-generator-benefits">8 benefits and uses of a circle coordinates generator</a> and our <a href="/circle-generator-tips">circle generator tips and tricks</a>.</p>
+<p>Working with photos for a business location? Try the free <a href="/#tool">bulk geotagging tool</a> too. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
 
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},R=6371.0088;
 var els={lat:$('cgLat'),lng:$('cgLng'),r:$('cgR'),u:$('cgU'),shape:$('cgShape'),n:$('cgN'),nl:$('cgNL'),rot:$('cgRot'),err:$('cgErr'),svg:$('cgSvg'),stats:$('cgStats'),fmt:$('cgFmt'),dec:$('cgDec'),close:$('cgClose'),out:$('cgOut'),msg:$('cgMsg'),map:$('cgMap')};
+var generated=false,timer,map=null,poly=null,cmark=null,mapOK=false;
 function rad(d){return d*Math.PI/180}function deg(r){return r*180/Math.PI}
 function dest(lat,lon,brg,km){var d=km/R,t=rad(brg),p1=rad(lat),l1=rad(lon);
  var p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(t));
  var l2=l1+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));
  return [deg(p2),((deg(l2)+540)%360)-180]}
-var timer;
 function fmtNum(x,d){return Number(x).toFixed(d)}
+function unitName(){return els.u.options[els.u.selectedIndex].getAttribute('data-name')}
 function state(){
  var lat=parseFloat(els.lat.value),lng=parseFloat(els.lng.value),r=parseFloat(els.r.value),u=parseFloat(els.u.value),sh=els.shape.value;
- var n=sh==='circle'?parseInt(els.n.value,10):sh==='custom'?parseInt(els.n.value,10):parseInt(sh,10);
+ var n=(sh==='circle'||sh==='custom')?parseInt(els.n.value,10):parseInt(sh,10);
  var rot=parseFloat(els.rot.value);if(isNaN(rot))rot=0;
  var e='';
  if(isNaN(lat)||lat<-90||lat>90)e='Latitude must be a number between -90 and 90.';
@@ -309,15 +322,14 @@ function state(){
 function points(s){var a=[];for(var i=0;i<s.n;i++){a.push(dest(s.lat,s.lng,s.rot+i*360/s.n,s.km))}return a}
 function build(s,pts,f,dp,closeList){
  var P=pts.map(function(p){return [fmtNum(p[0],dp),fmtNum(p[1],dp)]});
- var closed=P.concat([P[0]]);
- var list=closeList?closed:P;
+ var closed=P.concat([P[0]]),list=closeList?closed:P,nm=(s.sh==='circle'?'Circle':'Polygon')+' ('+s.r+' '+unitName()+')';
  if(f==='latlng')return list.map(function(p){return p[0]+', '+p[1]}).join('\n');
  if(f==='lnglat')return list.map(function(p){return p[1]+', '+p[0]}).join('\n');
  if(f==='json')return '['+list.map(function(p){return '['+p[0]+', '+p[1]+']'}).join(', ')+']';
  if(f==='csv')return 'point,latitude,longitude\n'+list.map(function(p,i){return (i+1)+','+p[0]+','+p[1]}).join('\n');
  if(f==='wkt')return 'POLYGON(('+closed.map(function(p){return p[1]+' '+p[0]}).join(', ')+'))';
- if(f==='geojson')return JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:(s.sh==='circle'?'Circle':'Polygon')+' radius '+s.r+' '+els.u.options[els.u.selectedIndex].text.replace(/ \(.*/,'').toLowerCase(),center:[+fmtNum(s.lat,dp),+fmtNum(s.lng,dp)]},geometry:{type:'Polygon',coordinates:[closed.map(function(p){return [+p[1],+p[0]]})]}}]},null,2);
- if(f==='kml')return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>GeoTag Studio shape</name>\n<Placemark><name>Centre</name><Point><coordinates>'+fmtNum(s.lng,dp)+','+fmtNum(s.lat,dp)+',0</coordinates></Point></Placemark>\n<Placemark><name>'+(s.sh==='circle'?'Circle':'Polygon')+' ('+s.r+' '+els.u.options[els.u.selectedIndex].text.replace(/ \(.*/,'').toLowerCase()+')</name><Style><LineStyle><color>ff00f0ff</color><width>3</width></LineStyle><PolyStyle><color>3300f0ff</color></PolyStyle></Style><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>\n'+closed.map(function(p){return p[1]+','+p[0]+',0'}).join('\n')+'\n</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n</Document>\n</kml>';
+ if(f==='geojson')return JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:nm,center:[+fmtNum(s.lat,dp),+fmtNum(s.lng,dp)]},geometry:{type:'Polygon',coordinates:[closed.map(function(p){return [+p[1],+p[0]]})]}}]},null,2);
+ if(f==='kml')return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>GeoTag Studio shape</name>\n<Placemark><name>Centre</name><Point><coordinates>'+fmtNum(s.lng,dp)+','+fmtNum(s.lat,dp)+',0</coordinates></Point></Placemark>\n<Placemark><name>'+nm+'</name><Style><LineStyle><color>ff00f0ff</color><width>3</width></LineStyle><PolyStyle><color>3300f0ff</color></PolyStyle></Style><Polygon><tessellate>1</tessellate><outerBoundaryIs><LinearRing><coordinates>\n'+closed.map(function(p){return p[1]+','+p[0]+',0'}).join('\n')+'\n</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>\n</Document>\n</kml>';
  return '';
 }
 function draw(s){
@@ -325,43 +337,68 @@ function draw(s){
  for(i=0;i<n;i++){var b=rad(s.rot+i*360/n);pts.push([c+rr*Math.sin(b),c-rr*Math.cos(b)])}
  var d=pts.map(function(p,k){return (k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' ')+'Z';
  var dots=n<=24?pts.map(function(p){return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="#00F0FF"/>'}).join(''):'';
- S.innerHTML='<line x1="160" y1="8" x2="160" y2="312" stroke="rgba(138,151,179,.25)"/><line x1="8" y1="160" x2="312" y2="160" stroke="rgba(138,151,179,.25)"/>'+
-  '<path d="'+d+'" fill="rgba(0,240,255,.14)" stroke="#00F0FF" stroke-width="2.2" stroke-linejoin="round"/>'+dots+
-  '<line x1="160" y1="160" x2="'+pts[0][0].toFixed(1)+'" y2="'+pts[0][1].toFixed(1)+'" stroke="#B6FF3B" stroke-width="1.8" stroke-dasharray="4 3"/>'+
-  '<circle cx="160" cy="160" r="4.5" fill="#B6FF3B"/>'+
-  '<text x="'+((160+pts[0][0])/2+6).toFixed(1)+'" y="'+((160+pts[0][1])/2).toFixed(1)+'" fill="#B6FF3B" font-size="12" font-family="monospace">r</text>'+
-  '<text x="160" y="16" text-anchor="middle" fill="#8A97B3" font-size="12" font-family="monospace">N</text>';
+ S.innerHTML='<line x1="160" y1="8" x2="160" y2="312" stroke="rgba(138,151,179,.25)"/><line x1="8" y1="160" x2="312" y2="160" stroke="rgba(138,151,179,.25)"/><path d="'+d+'" fill="rgba(0,240,255,.14)" stroke="#00F0FF" stroke-width="2.2" stroke-linejoin="round"/>'+dots+'<line x1="160" y1="160" x2="'+pts[0][0].toFixed(1)+'" y2="'+pts[0][1].toFixed(1)+'" stroke="#B6FF3B" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="160" cy="160" r="4.5" fill="#B6FF3B"/><text x="'+((160+pts[0][0])/2+6).toFixed(1)+'" y="'+((160+pts[0][1])/2).toFixed(1)+'" fill="#B6FF3B" font-size="12" font-family="monospace">r</text><text x="160" y="16" text-anchor="middle" fill="#8A97B3" font-size="12" font-family="monospace">N</text>';
 }
 function stat(k,v){return '<div>'+k+'<b>'+v+'</b></div>'}
 function fixNum(x){return x>=100?x.toFixed(1):x>=1?x.toFixed(3):x.toFixed(5)}
 function stats(s){
  var km=s.km,n=s.n,circ,area;
  if(s.sh==='circle'){circ=2*Math.PI*km;area=Math.PI*km*km}else{circ=n*2*km*Math.sin(Math.PI/n);area=0.5*n*km*km*Math.sin(2*Math.PI/n)}
- els.stats.innerHTML=stat('Radius',fixNum(km)+' km / '+fixNum(km/1.609344)+' mi')+stat('Diameter',fixNum(2*km)+' km')+stat(s.sh==='circle'?'Circumference':'Perimeter',fixNum(circ)+' km')+stat('Area',fixNum(area)+' km² / '+fixNum(area/2.589988110336)+' mi²')+stat('Points',String(n)+(n?' (+1 closing)':''))+stat('Centre',fmtNum(s.lat,5)+', '+fmtNum(s.lng,5));
+ els.stats.innerHTML=stat('Radius',fixNum(km)+' km / '+fixNum(km/1.609344)+' mi')+stat('Diameter',fixNum(2*km)+' km')+stat(s.sh==='circle'?'Circumference':'Perimeter',fixNum(circ)+' km')+stat('Area',fixNum(area)+' km² / '+fixNum(area/2.589988110336)+' mi²')+stat('Points',String(n)+' (+1 closing)')+stat('Centre',fmtNum(s.lat,5)+', '+fmtNum(s.lng,5));
 }
-function update(){
+function mapInit(){
+ if(map||!window.L)return;
+ try{
+  var box=$('cgMapBox');box.hidden=false;
+  map=L.map(box,{scrollWheelZoom:false}).setView([0,0],2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  poly=L.polygon([],{color:'#00B8D4',weight:2.5,fillColor:'#00F0FF',fillOpacity:.15}).addTo(map);
+  cmark=L.circleMarker([0,0],{radius:6,color:'#ffffff',weight:2,fillColor:'#1D4EDD',fillOpacity:1}).addTo(map);
+  map.on('click',function(e){els.lat.value=e.latlng.lat.toFixed(6);els.lng.value=e.latlng.lng.toFixed(6);later()});
+  mapOK=true;els.svg.style.display='none';$('cgPrevNote').textContent='Click the map to move the centre point. Scroll buttons zoom the map.';
+ }catch(x){mapOK=false}
+}
+function mapDraw(s,pts){
+ if(!mapOK)return;
+ try{poly.setLatLngs(pts.map(function(p){return [p[0],p[1]]}));cmark.setLatLng([s.lat,s.lng]);map.invalidateSize();map.fitBounds(poly.getBounds(),{padding:[24,24],animate:false})}catch(x){}
+}
+function render(){
  var s=state(),sh=els.shape.value;
  els.nl.textContent=sh==='circle'?'Points on the circle (more = smoother)':'Number of sides';
  els.n.disabled=!(sh==='circle'||sh==='custom');
  if(sh!=='circle'&&sh!=='custom')els.n.value=sh;
  els.err.textContent=s.err;
  if(!isNaN(s.lat)&&!isNaN(s.lng))els.map.href='https://www.google.com/maps/search/?api=1&query='+s.lat+','+s.lng;
- if(s.err){els.out.value='';els.stats.innerHTML='';els.svg.innerHTML='';return}
- var pts=points(s);draw(s);stats(s);
- els.out.value=build(s,pts,els.fmt.value,parseInt(els.dec.value,10),els.close.checked);
+ if(s.err){els.stats.innerHTML='';if(!mapOK)els.svg.innerHTML='';if(generated)els.out.value='';return null}
+ var pts=points(s);if(!mapOK)draw(s);stats(s);mapDraw(s,pts);
+ return {s:s,pts:pts};
 }
+function fillOutput(r){els.out.value=build(r.s,r.pts,els.fmt.value,parseInt(els.dec.value,10),els.close.checked)}
+function update(){var r=render();if(r&&generated)fillOutput(r)}
 function later(){clearTimeout(timer);timer=setTimeout(update,120)}
+function flash(t){els.msg.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(function(){els.msg.textContent=''},2800)}
+function generate(){
+ var r=render();
+ if(!r){flash('Please fix the highlighted problem first.');return}
+ generated=true;fillOutput(r);
+ flash('Generated '+r.pts.length+' points.');
+ try{$('cgOutBox').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+}
 ['lat','lng','r','u','shape','n','rot','fmt','dec','close'].forEach(function(k){els[k].addEventListener('input',later);els[k].addEventListener('change',later)});
+['lat','lng','r','n','rot'].forEach(function(k){els[k].addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();generate()}})});
 els.lat.addEventListener('input',function(){var m=els.lat.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/);if(m){els.lat.value=m[1];els.lng.value=m[2];later()}});
-function flash(t){els.msg.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(function(){els.msg.textContent=''},2500)}
+$('cgGen').onclick=generate;
+$('cgReset').onclick=function(){els.lat.value='31.5204';els.lng.value='74.3587';els.r.value='5';els.u.selectedIndex=0;els.shape.value='circle';els.n.value='36';els.rot.value='0';els.fmt.selectedIndex=0;els.dec.value='6';els.close.checked=true;els.out.value='';generated=false;render();flash('Reset.')};
+Array.prototype.forEach.call(document.querySelectorAll('.cgchip'),function(b){b.onclick=function(){var v=b.getAttribute('data-ex').split(',');els.lat.value=v[0];els.lng.value=v[1];els.r.value=v[2];els.u.value=v[3];generate()}});
+Array.prototype.forEach.call(document.querySelectorAll('#cgChips [data-r]'),function(b){b.onclick=function(){els.r.value=b.getAttribute('data-r');generate()}});
 $('cgCopy').onclick=function(){
- if(!els.out.value)return flash('Nothing to copy yet.');
+ if(!els.out.value)return flash('Click “Generate coordinates” first.');
  var done=function(){flash('Copied!')};
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(els.out.value).then(done,function(){els.out.select();document.execCommand('copy');done()});
  else{els.out.select();document.execCommand('copy');done()}
 };
 $('cgDl').onclick=function(){
- if(!els.out.value)return flash('Nothing to download yet.');
+ if(!els.out.value)return flash('Click “Generate coordinates” first.');
  var f=els.fmt.value,ext={geojson:'geojson',kml:'kml',csv:'csv',json:'json',wkt:'txt'}[f]||'txt';
  var mime={geojson:'application/geo+json',kml:'application/vnd.google-earth.kml+xml',csv:'text/csv',json:'application/json'}[f]||'text/plain';
  var a=document.createElement('a'),u=URL.createObjectURL(new Blob([els.out.value],{type:mime+';charset=utf-8'}));
@@ -369,10 +406,11 @@ $('cgDl').onclick=function(){
 };
 $('cgLoc').onclick=function(){
  if(!navigator.geolocation)return flash('Location is not available in this browser.');
- navigator.geolocation.getCurrentPosition(function(p){els.lat.value=p.coords.latitude.toFixed(6);els.lng.value=p.coords.longitude.toFixed(6);update()},function(){flash('Could not get your location. You can type it instead.')},{timeout:8000});
+ navigator.geolocation.getCurrentPosition(function(p){els.lat.value=p.coords.latitude.toFixed(6);els.lng.value=p.coords.longitude.toFixed(6);update();flash('Location set. Press Generate.')},function(){flash('Could not get your location. You can type it instead.')},{timeout:8000});
 };
-update();
-window.__cg={state:state,points:points,build:build,update:update};
+mapInit();render();
+window.addEventListener('load',function(){mapInit();render()});
+window.__cg={state:state,points:points,build:build,generate:generate,render:render};
 })();
 </script>
 </div></div>
@@ -561,7 +599,7 @@ $('cGo').onclick=async()=>{const n=$('cN').value.trim(),e=$('cE').value.trim(),m
 const TITLES={"home": "GeoTag Studio: Bulk Geotag Photos for Google Business", "guide": "Geotagging Photos for GBP: Complete Guide | GeoTag Studio", "contact": "Contact GeoTag Studio: Support, Billing & Teams", "privacy": "Privacy Policy | GeoTag Studio"};
 function route(){const p=location.pathname.replace(/^\/|\/$|\.html$/g,''),h=(p&&document.getElementById('v-'+p))?p:location.hash.slice(1),el=h&&document.getElementById('v-'+h),v=el&&el.classList.contains('view')?h:'home';
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.title=(v!=='home'&&document.getElementById('v-'+v).dataset.title)||TITLES[v]||TITLES.home;
-  const t=v==='home'&&h&&document.getElementById(h);if(t)t.scrollIntoView();else scrollTo(0,0)}
+  const hid=location.hash.slice(1),t=hid&&document.getElementById(hid);if(t&&!/^v-/.test(t.id))t.scrollIntoView();else scrollTo(0,0)}
 addEventListener('hashchange',route);route();if(document.getElementById('v-admin')&&!document.getElementById('v-admin').hidden)setTimeout(loadAdmin,400);
 
 /* ---------- tool ---------- */

@@ -1,0 +1,26 @@
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: '15 0 * * *'   # every day at 00:15 UTC (05:15 in Pakistan)
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Publish posts that are due today
+        run: python publish.py
+      - name: Save changes
+        run: |
+          git config user.name "GeoTag Studio Bot"
+          git config user.email "bot@geotagstudio.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Publish scheduled posts" && git push)

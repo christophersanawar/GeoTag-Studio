@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /publish.py
+Disallow: /scheduled.json
 
 Sitemap: https://geotagstudio.com/sitemap.xml
