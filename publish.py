@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Publishes scheduled blog posts for geotagstudio.com.
 
-Reads scheduled.json. Every post whose publish date is today (UTC) or earlier,
-and which does not exist yet as a page, is created from the site template,
-added to blog.html and to sitemap.xml. Safe to run any number of times.
+Reads scheduled.json. Every post whose publish date is today (UTC) or earlier is created from the
+site template (if its page is missing) and made sure to be listed in blog.html
+and sitemap.xml. Safe to run any number of times.
 
 Usage:  python publish.py            (uses today's date, UTC)
         python publish.py --today 2026-12-20   (test a different date)
@@ -62,18 +62,22 @@ def main():
     for post in sorted(data['posts'], key=lambda x: (x['publish'], x['slug'])):
         if datetime.date.fromisoformat(post['publish']) > today: continue
         fn = post['slug'] + '.html'
-        if os.path.exists(p(fn)): continue
-        wr(fn, build_page(post, tpl))
+        created = not os.path.exists(p(fn))
+        if created:
+            wr(fn, build_page(post, tpl))
+        # self-healing: make sure the blog list and sitemap always contain every due post,
+        # even if blog.html or sitemap.xml were overwritten by a newer upload
+        changed = created
         blog = rd('blog.html'); marker = '<div class="grid3" style="margin-top:26px">'
         d = datetime.date.fromisoformat(post['publish'])
         card = ('<a class="card pc" href="/%s"><span class="meta">%s &middot; %s</span><h3>%s</h3><p>%s</p>'
                 '<b class="rd">Read article &rarr;</b></a>\n') % (post['slug'], esc(post['cat']), nice(d), esc(post['h1'], False), esc(post['card'], False))
         if marker in blog and ('href="/%s"' % post['slug']) not in blog:
-            wr('blog.html', blog.replace(marker, marker + '\n' + card, 1))
+            wr('blog.html', blog.replace(marker, marker + '\n' + card, 1)); changed = True
         sm = rd('sitemap.xml'); loc = '<loc>%s/%s</loc>' % (DOMAIN, post['slug'])
         if loc not in sm:
-            wr('sitemap.xml', sm.replace('</urlset>', '<url>%s<lastmod>%s</lastmod></url>\n</urlset>' % (loc, post['publish'])))
-        done.append(post['slug'])
+            wr('sitemap.xml', sm.replace('</urlset>', '<url>%s<lastmod>%s</lastmod></url>\n</urlset>' % (loc, post['publish']))); changed = True
+        if changed: done.append(post['slug'])
     print('Published %d post(s) for %s: %s' % (len(done), today, ', '.join(done) or '-'))
 
 if __name__ == '__main__':
